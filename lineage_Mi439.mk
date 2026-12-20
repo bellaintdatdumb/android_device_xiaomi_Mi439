@@ -36,3 +36,16 @@ PRODUCT_GMS_CLIENTID_BASE := android-xiaomi
 PRODUCT_BUILD_PROP_OVERRIDES += \
     BuildDesc="olive-user 10 QKQ1.191014.001 V12.5.1.0.QCNMIXM release-keys" \
     BuildFingerprint=Xiaomi/olive/olive:10/QKQ1.191014.001/V12.5.1.0.QCNMIXM:user/release-keys
+
+# AviumUI 16.2 configuration
+AVIUM_MAINTAINER := bellaintdatdumb
+AVIUM_VERSION_APPEND_TIME_OF_DAY := false
+AVIUM_SETTINGS_SOC_MODEL_NAME := Qualcomm Snapdragon 439
+AVIUM_SETTINGS_DEVICE_CODENAME := Mi439
+
+WITH_GMS := false
+TARGET_INCLUDE_GOOGLEIME := true
+TARGET_GOOGLEIME_OVERRIDE_IME := true
+
+AVIUM_FORCE_SET_FAKE_PROP := true
+TARGET_FORCE_ENABLE_BLUR := false
