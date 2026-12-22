@@ -32,6 +32,11 @@ BOARD_AVB_RECOVERY_ROLLBACK_INDEX_LOCATION := 1
 # Asserts
 TARGET_OTA_ASSERT_DEVICE := pine,olive,olivelite,olivewood,olives,mi439,Mi439,Mi439_4_19
 
+# Bootanimation
+# Override mithorium.mk (evaluated after lineage_Mi439.mk via deferred inherit-product)
+# to prevent non-integer width (540.00) in AviumUI gen-bootanimation.sh
+TARGET_BOOTANIMATION_HALF_RES := false
+
 # Display
 TARGET_SCREEN_DENSITY := 320
 
