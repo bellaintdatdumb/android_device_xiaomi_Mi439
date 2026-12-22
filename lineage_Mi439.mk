@@ -49,3 +49,6 @@ TARGET_GOOGLEIME_OVERRIDE_IME := true
 
 AVIUM_FORCE_SET_FAKE_PROP := true
 TARGET_FORCE_ENABLE_BLUR := false
+
+# Override mithorium-common half-res bootanimation to avoid non-integer width (540.00) in AviumUI desc.txt
+TARGET_BOOTANIMATION_HALF_RES := false

@@ -269,41 +269,49 @@ void BiometricsFingerprint::setFpSensorProp(std::string hwmdl_name) {
 }
 
 fingerprint_device_t* BiometricsFingerprint::openHal() {
-    fingerprint_device_t *fp_device;
+    fingerprint_device_t *fp_device = nullptr;
     std::string last_hwmdl_name = android::base::GetProperty("vendor.fingerprint.hwmdl", "");
 
-    if (!last_hwmdl_name.empty() && last_hwmdl_name != "failed") {
-        ALOGI("Directly loading fingerprint HAL with hardware module id: %s.", last_hwmdl_name.c_str());
-        fp_device = BiometricsFingerprint::openTheHal(last_hwmdl_name.c_str());
-        if (fp_device == nullptr) {
-            ALOGE("Failed to load fingerprint HAL with hardware module id: %s.", last_hwmdl_name.c_str());
-        } else {
-            BiometricsFingerprint::setFpSensorProp(last_hwmdl_name);
-            return fp_device;
+    for (int attempt = 0; attempt < 5; ++attempt) {
+        if (attempt > 0) {
+            ALOGW("Fingerprint HAL open retry %d/4 after cold-boot/reset delay...", attempt);
+            usleep(500000);
         }
-    } else {
-        // FPC
-        ALOGI("Trying to load FPC Fingerprint HAL (using default hardware module id).");
-        fp_device = BiometricsFingerprint::openTheHal(FINGERPRINT_HARDWARE_MODULE_ID);
-        if (fp_device == nullptr) {
-            ALOGE("Failed to load fingerprint HAL with default hardware module id");
+
+        if (!last_hwmdl_name.empty() && last_hwmdl_name != "failed") {
+            ALOGI("Directly loading fingerprint HAL with hardware module id: %s.", last_hwmdl_name.c_str());
+            fp_device = BiometricsFingerprint::openTheHal(last_hwmdl_name.c_str());
+            if (fp_device == nullptr) {
+                ALOGE("Failed to load fingerprint HAL with hardware module id: %s.", last_hwmdl_name.c_str());
+            } else {
+                BiometricsFingerprint::setFpSensorProp(last_hwmdl_name);
+                return fp_device;
+            }
         } else {
-            BiometricsFingerprint::setFpSensorProp(FINGERPRINT_HARDWARE_MODULE_ID);
-            return fp_device;
-        }
-        // Cleanup FPC
-        ALOGI("Clean up FPC.");
-        if (!android::base::WriteStringToFile("disable", "/sys/devices/soc/soc:fpc1020/compatible_all", true)) {
-            ALOGE("Failed to cleanup FPC.");
-        }
-        // Goodix
-        ALOGI("Trying to load Goodix Fingerprint HAL (using gf_fingerprint hardware module id).");
-        fp_device = BiometricsFingerprint::openTheHal("gf_fingerprint");
-        if (fp_device == nullptr) {
-            ALOGE("Failed to load fingerprint HAL with gf_fingerprint hardware module id");
-        } else {
-            BiometricsFingerprint::setFpSensorProp("gf_fingerprint");
-            return fp_device;
+            // FPC
+            ALOGI("Trying to load FPC Fingerprint HAL (using default hardware module id).");
+            fp_device = BiometricsFingerprint::openTheHal(FINGERPRINT_HARDWARE_MODULE_ID);
+            if (fp_device == nullptr) {
+                ALOGE("Failed to load fingerprint HAL with default hardware module id");
+            } else {
+                BiometricsFingerprint::setFpSensorProp(FINGERPRINT_HARDWARE_MODULE_ID);
+                return fp_device;
+            }
+            // Cleanup FPC (use 4.19 platform sysfs path so fpc1020 releases GPIO/power before Goodix probes)
+            ALOGI("Clean up FPC.");
+            if (!android::base::WriteStringToFile("disable", "/sys/bus/platform/devices/soc:fpc1020/compatible_all", true)) {
+                ALOGE("Failed to cleanup FPC.");
+            }
+            usleep(200000);
+            // Goodix
+            ALOGI("Trying to load Goodix Fingerprint HAL (using gf_fingerprint hardware module id).");
+            fp_device = BiometricsFingerprint::openTheHal("gf_fingerprint");
+            if (fp_device == nullptr) {
+                ALOGE("Failed to load fingerprint HAL with gf_fingerprint hardware module id");
+            } else {
+                BiometricsFingerprint::setFpSensorProp("gf_fingerprint");
+                return fp_device;
+            }
         }
     }
 
