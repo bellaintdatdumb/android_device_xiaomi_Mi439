@@ -1,0 +1,3 @@
+# vendor_sensors_dbg_prop is only defined in device/qcom/sepolicy-legacy-um/legacy/vendor/test/
+# (userdebug/eng only), while mithorium-common's vendor_init.te references it unconditionally.
+vendor_restricted_prop(vendor_sensors_dbg_prop);
